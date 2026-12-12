@@ -85,6 +85,38 @@ struct Docs {
     fields: &'static [Field],
 }
 
+#[derive(Template, serde::Serialize)]
+#[template(path = "policy.html")]
+pub struct Policy {
+    title: &'static str,
+    updated: &'static str,
+    text: &'static str,
+}
+
+pub const PRIVACY: Policy = Policy {
+    title: "Privacy policy",
+    updated: "December 12, 2026",
+    text: include_str!("../templates/privacy.txt"),
+};
+
+pub const TERMS: Policy = Policy {
+    title: "Terms of service",
+    updated: "December 12, 2026",
+    text: include_str!("../templates/terms.txt"),
+};
+
+impl Policy {
+    pub fn respond(self, format: Format) -> Response {
+        match format {
+            Format::Html => html(self),
+            Format::Json => Json(self).into_response(),
+            Format::Text => {
+                format!("{}\nUpdated {}\n\n{}", self.title, self.updated, self.text).into_response()
+            }
+        }
+    }
+}
+
 fn html(template: impl Template) -> Response {
     match template.render() {
         Ok(body) => Html(body).into_response(),
@@ -128,7 +160,7 @@ pub fn help(format: Format) -> Response {
         .chain(["/coordinates", "/org"])
         .collect();
     if format == Format::Json {
-        return Json(json!({"endpoints":["/", "/all", "/json", "/docs", "/help"],"fields":paths}))
+        return Json(json!({"endpoints":["/", "/all", "/json", "/docs", "/help", "/privacy", "/terms"],"fields":paths}))
             .into_response();
     }
     format!(

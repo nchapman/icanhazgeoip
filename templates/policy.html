@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} · icanhazgeoip.com{% endblock %}
+{% block content %}
+<article class="docs policy">
+  <h1>{{ title }}</h1>
+  <p class="note">Last updated {{ updated }}</p>
+  {% for section in text.trim().split("\n\n") %}
+    {% if let Some((heading, body)) = section.split_once("\n") %}
+      <h2>{{ heading }}</h2>
+      <p>{{ body }}</p>
+    {% else %}
+      <p>{{ section }}</p>
+    {% endif %}
+  {% endfor %}
+</article>
+{% endblock %}

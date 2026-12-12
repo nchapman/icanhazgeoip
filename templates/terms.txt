@@ -1,0 +1,16 @@
+By using the icanhazgeoip.com website or API, you agree to these terms with Less Is Better LLC.
+
+What the results mean
+The service estimates where an internet connection appears to be. Results can be incomplete, outdated, or wrong. Don’t use them to identify or locate a particular person, household, or street address, or to decide anyone’s eligibility for credit, insurance, employment, housing, or government benefits.
+
+Fair use
+You can use the service in your scripts and apps. Follow applicable laws, respect people’s privacy, and don’t overload the service, interfere with it, or bypass limits. We may limit or block traffic to keep the service available.
+
+Using the API in your app
+You’re responsible for how you use the results and for giving your users any required notices and obtaining any required permissions. The service includes GeoLite data from MaxMind. These terms don’t grant rights to redistribute MaxMind’s databases.
+
+Availability and liability
+We provide the service as is, without guarantees of accuracy or availability. We may change or discontinue it. To the extent permitted by law, Less Is Better LLC isn’t liable for indirect or consequential losses arising from use of the service.
+
+Questions?
+Email Less Is Better LLC at hello@lessisbetter.co.

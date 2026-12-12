@@ -138,14 +138,15 @@ fn error(status: StatusCode, message: &str, format: Format) -> Response {
 }
 
 fn respond(app: &App, peer: IpAddr, path: &str, headers: &HeaderMap) -> Response {
-    let default = if path == "/docs" {
+    let default = if matches!(path, "/docs" | "/privacy" | "/terms") {
         Format::Html
     } else {
         Format::Text
     };
     let format = if path == "/json" {
         Format::Json
-    } else if let Some(format) = accept::negotiate(headers, default, matches!(path, "/" | "/docs"))
+    } else if let Some(format) =
+        accept::negotiate(headers, default, path == "/" || default == Format::Html)
     {
         format
     } else {
@@ -160,6 +161,8 @@ fn respond(app: &App, peer: IpAddr, path: &str, headers: &HeaderMap) -> Response
         "/ready" if format == Format::Json => return Json(json!({"ready":true})).into_response(),
         "/ready" => return "ok\n".into_response(),
         "/docs" | "/help" => return web::help(format),
+        "/privacy" => return web::PRIVACY.respond(format),
+        "/terms" => return web::TERMS.respond(format),
         "/" | "/json" | "/all" | "/coordinates" => None,
         _ => match web::FIELDS.iter().find(|field| field.path == path) {
             Some(field) => Some(field),

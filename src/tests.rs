@@ -89,7 +89,7 @@ async fn json_contract_and_field_projections() {
         get_json(LONDON, "/coordinates").await,
         json!({"latitude":51.5142,"longitude":-0.0931})
     );
-    for path in ["/help", "/docs", "/ready"] {
+    for path in ["/docs", "/ready"] {
         assert!(get_json(LONDON, path).await.is_object());
     }
 }
@@ -125,6 +125,55 @@ async fn accept_weights_wildcards_and_explicit_json_path() {
         StatusCode::NOT_ACCEPTABLE
     );
     assert!(fetch(LONDON, "/json", browser).await.1.starts_with('{'));
+}
+
+#[tokio::test]
+async fn shared_footer_links_to_policies_and_less_is_better() {
+    for path in ["/", "/docs", "/privacy", "/terms"] {
+        let (status, html) = fetch(LONDON, path, "text/html").await;
+        assert_eq!(status, StatusCode::OK);
+        let footer = html.split_once("<footer>").unwrap().1;
+        for href in [
+            "/privacy",
+            "/terms",
+            "https://lessisbetter.co/",
+            "https://www.maxmind.com/",
+        ] {
+            assert!(
+                footer.contains(&format!("href=\"{href}\"")),
+                "{path}: {href}"
+            );
+        }
+    }
+}
+
+#[tokio::test]
+async fn help_lists_both_policies_and_links_to_working_endpoints() {
+    let help = get_json(LONDON, "/help").await;
+    let paths = help["endpoints"].as_array().unwrap();
+    for path in ["/privacy", "/terms"] {
+        assert!(paths.contains(&json!(path)));
+    }
+    for path in paths {
+        get_json(LONDON, path.as_str().unwrap()).await;
+    }
+}
+
+#[tokio::test]
+async fn policies_share_the_same_copy_across_formats() {
+    for (path, title, heading) in [
+        ("/privacy", "Privacy policy", "What we log"),
+        ("/terms", "Terms of service", "Fair use"),
+    ] {
+        let html = fetch(LONDON, path, "*/*").await.1;
+        assert!(html.contains(&format!("<h1>{title}</h1>")));
+        assert!(html.contains(&format!("<h2>{heading}</h2>")));
+        let policy = get_json(LONDON, path).await;
+        assert_eq!(policy["title"], title);
+        let text = policy["text"].as_str().unwrap();
+        assert!(text.contains(heading) && text.contains("hello@lessisbetter.co"));
+        assert!(fetch(LONDON, path, "text/plain").await.1.ends_with(text));
+    }
 }
 
 #[tokio::test]

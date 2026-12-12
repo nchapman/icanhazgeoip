@@ -1,0 +1,16 @@
+Less Is Better LLC runs icanhazgeoip.com. This policy covers the website and API.
+
+How lookups work
+We use the public IP address of the connection to estimate its location and identify its network. We look it up on our own server using MaxMind’s GeoLite databases. We don’t send your IP address to MaxMind for the lookup or ask your device for GPS access.
+
+What we log
+We count requests to measure traffic. Our application logs totals, not individual requests, IP addresses, or lookup results. We don’t keep a history of your lookups. If something goes wrong, our web server or hosting provider may record technical details, including IP addresses, to diagnose problems or protect the service.
+
+Cookies and tracking
+We don’t use cookies, advertising, or third-party analytics on this site. We don’t sell your personal information.
+
+When another app makes a request
+If a website or app calls our API from your device, it can read the response, including your public IP address and approximate location. Its own privacy policy governs what it does with that information.
+
+Questions or privacy requests?
+Email Less Is Better LLC at hello@lessisbetter.co.
