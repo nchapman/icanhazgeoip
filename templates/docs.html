@@ -21,6 +21,8 @@
 <p>All endpoints share a limit of 60 requests per public IP address in a rolling minute. If you receive <code>429 Too Many Requests</code>, wait the number of seconds in the <code>Retry-After</code> header before trying again.</p>
 <h2>Missing data</h2>
 <p>Unknown JSON fields are <code>null</code>. Missing individual text values return an empty 404. The summary uses the available parts or “Unknown location”. IP geolocation cannot identify a street address.</p>
-<p>Use HTTPS with GET or HEAD. Cross-origin GET requests are supported. Use curl’s <code>-4</code> or <code>-6</code> to choose the address family when available.</p>
+<h2>Connections</h2>
+<p>Use GET or HEAD. Cross-origin GET requests are supported. Use <code>curl -4</code> for IPv4 or <code>curl -6</code> for IPv6.</p>
+<p><code>curl icanhazgeoip.com</code> works without a redirect, but plain HTTP is unencrypted. Use <code>https://icanhazgeoip.com</code> for a secure connection.</p>
 </article>
 {% endblock %}

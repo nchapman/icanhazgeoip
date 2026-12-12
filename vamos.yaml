@@ -21,6 +21,7 @@ services:
       cache: false
       waf: false
       compression: true
+      redirect_https: false
       rate_limit:
         - path: "/*"
           requests: 60

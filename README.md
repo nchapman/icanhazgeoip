@@ -49,7 +49,7 @@ vamos deploy
 vamos status
 ```
 
-The app defaults to `BIND_ADDR=0.0.0.0:8080`, `GEOIP_DIR=data`, and `TRUST_PROXY=false`. **Only enable proxy trust on a private listener behind a single trusted reverse proxy.** Vamos uses Caddy and the rightmost `X-Forwarded-For` address. Keep ingress caching disabled. Use explicit HTTPS in scripts: automatic HTTP redirects happen before the app and curl does not follow them by default.
+The app defaults to `BIND_ADDR=0.0.0.0:8080`, `GEOIP_DIR=data`, and `TRUST_PROXY=false`. **Only enable proxy trust on a private listener behind a single trusted reverse proxy.** Vamos uses Caddy and the rightmost `X-Forwarded-For` address. Keep ingress caching disabled. `redirect_https: false` lets `curl icanhazgeoip.com` return a result without following a redirect. Plain HTTP is unencrypted; prefer explicit HTTPS in scripts. Use `curl -4 https://icanhazgeoip.com/ip` or `curl -6 https://icanhazgeoip.com/ip` to check a specific address family.
 
 The container populates `/data` on first start. Vamos runs `update-geoip` daily at 03:17 UTC. The server checks for replacements every 30 seconds and keeps the previous in-memory readers if reload fails. Check `vamos jobs` for updater failures and `vamos logs --service web` for reload errors. `/ready` indicates the server has loaded both databases. Volume-backed deployments stop the old container before starting its replacement.
 
