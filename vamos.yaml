@@ -20,7 +20,7 @@ services:
         - icanhazgeoip.com
       cache: false
       waf: false
-      compression: false
+      compression: true
       rate_limit:
         - path: "/*"
           requests: 60

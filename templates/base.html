@@ -5,13 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="light dark">
+<link rel="preload" href="/fonts/geist-v5/latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23244cf3'/%3E%3Cellipse cx='16' cy='16' rx='7' ry='14' fill='none' stroke='white'/%3E%3Cpath d='M2 16H30' stroke='white'/%3E%3C/svg%3E">
 <title>{% block title %}icanhazgeoip.com{% endblock %}</title>
 <style>
+{% include "geist.css" %}
 :root{--bg:#fafaf7;--ink:#181b2b;--muted:#5e6272;--line:#dbdcd9;--blue:#244cf3;--shade:#eceffe;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
 @media(prefers-color-scheme:dark){:root{--bg:#12141c;--ink:#f5f5ef;--muted:#acb1c1;--line:#343744;--blue:#91adff;--shade:#202944}}
 *{box-sizing:border-box}
-body{max-width:52rem;margin:auto;padding:0 1.5rem;font:1rem/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+body{max-width:52rem;margin:auto;padding:0 1.5rem;font:1rem/1.5 'Geist',system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
 header,nav,.brand,.ip,.command{display:flex;align-items:center;gap:.7rem}
 header{padding:1.6rem 0;border-bottom:1px solid var(--line);justify-content:space-between}
 nav{gap:1.5rem;font-size:.9rem}

@@ -3,12 +3,34 @@ use std::fmt::Write;
 use askama::Template;
 use axum::{
     Json,
-    http::StatusCode,
+    extract::Path,
+    http::{StatusCode, header},
     response::{Html, IntoResponse, Response},
 };
 use serde_json::{Value, json};
 
 use crate::{accept::Format, geo::Geo};
+
+// Google Fonts Geist v5. Keep the URL versioned so only static assets are cached.
+pub async fn font(Path(file): Path<String>) -> Response {
+    let bytes: &[u8] = match file.as_str() {
+        "latin.woff2" => include_bytes!("../fonts/geist-v5/latin.woff2"),
+        "latin-ext.woff2" => include_bytes!("../fonts/geist-v5/latin-ext.woff2"),
+        "vietnamese.woff2" => include_bytes!("../fonts/geist-v5/vietnamese.woff2"),
+        "cyrillic.woff2" => include_bytes!("../fonts/geist-v5/cyrillic.woff2"),
+        "cyrillic-ext.woff2" => include_bytes!("../fonts/geist-v5/cyrillic-ext.woff2"),
+        "OFL.txt" => return include_str!("../fonts/geist-v5/OFL.txt").into_response(),
+        _ => return StatusCode::NOT_FOUND.into_response(),
+    };
+    (
+        [
+            (header::CONTENT_TYPE, "font/woff2"),
+            (header::CACHE_CONTROL, "public, max-age=31536000, immutable"),
+        ],
+        bytes,
+    )
+        .into_response()
+}
 
 pub struct Field {
     pub path: &'static str,

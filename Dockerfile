@@ -3,6 +3,7 @@ WORKDIR /src
 COPY Cargo.toml Cargo.lock ./
 COPY src ./src
 COPY templates ./templates
+COPY fonts ./fonts
 RUN cargo build --locked --release --bin icanhazgeoip
 
 FROM maxmindinc/geoipupdate:v8.0.0 AS maxmind

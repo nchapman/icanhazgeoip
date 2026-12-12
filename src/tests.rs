@@ -128,6 +128,33 @@ async fn accept_weights_wildcards_and_explicit_json_path() {
 }
 
 #[tokio::test]
+async fn geist_fonts_are_served_locally_and_cacheable() {
+    let html = fetch(LONDON, "/", "text/html").await.1;
+    assert!(!html.contains("fonts.googleapis.com") && !html.contains("fonts.gstatic.com"));
+    let service = router(app("tests/data", true));
+    for subset in [
+        "latin",
+        "latin-ext",
+        "vietnamese",
+        "cyrillic",
+        "cyrillic-ext",
+    ] {
+        let path = format!("/fonts/geist-v5/{subset}.woff2");
+        assert!(html.contains(&path));
+        let request = Request::get(path).body(Body::empty()).unwrap();
+        let response = service.clone().oneshot(request).await.unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(response.headers()[header::CONTENT_TYPE], "font/woff2");
+        assert_eq!(
+            response.headers()[header::CACHE_CONTROL],
+            "public, max-age=31536000, immutable"
+        );
+        let bytes = to_bytes(response.into_body(), 65536).await.unwrap();
+        assert!(bytes.starts_with(b"wOF2"));
+    }
+}
+
+#[tokio::test]
 async fn shared_footer_links_to_policies_and_less_is_better() {
     for path in ["/", "/docs", "/privacy", "/terms"] {
         let (status, html) = fetch(LONDON, path, "text/html").await;

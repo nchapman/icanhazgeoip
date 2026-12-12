@@ -79,6 +79,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
 
 fn router(app: App) -> Router {
     Router::new()
+        .route("/fonts/geist-v5/{file}", get(web::font))
         .fallback(get(handle))
         .layer(CorsLayer::new().allow_origin(Any).allow_methods([
             Method::GET,
