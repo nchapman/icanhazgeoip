@@ -128,6 +128,26 @@ async fn accept_weights_wildcards_and_explicit_json_path() {
 }
 
 #[tokio::test]
+async fn home_offers_json_with_the_result_even_when_details_are_missing() {
+    for ip in [LONDON, "127.0.0.1"] {
+        let (status, html) = fetch(ip, "/", "text/html").await;
+        assert_eq!(status, StatusCode::OK);
+        let (header, body) = html.split_once("</header>").unwrap();
+        assert!(!header.contains("href=\"/json\""));
+        let details = body.split_once("Connection details").unwrap().1;
+        assert!(details.contains("href=\"/json\""));
+        if ip == LONDON {
+            assert!(details.contains("51.5142, -0.0931"));
+            assert!(details.contains("Europe/London"));
+        } else {
+            assert!(body.contains(ip));
+            assert!(details.contains("loopback"));
+            assert!(!details.contains("Coordinates"));
+        }
+    }
+}
+
+#[tokio::test]
 async fn geist_fonts_are_served_locally_and_cacheable() {
     let html = fetch(LONDON, "/", "text/html").await.1;
     assert!(!html.contains("fonts.googleapis.com") && !html.contains("fonts.gstatic.com"));

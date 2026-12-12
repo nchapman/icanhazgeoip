@@ -1,33 +1,101 @@
 {% extends "base.html" %}
 {% block title %}Your IP location · icanhazgeoip.com{% endblock %}
+{% block styles %}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:2.5rem 0}
+.eyebrow,.ip,.details-title,.details dt{display:flex;align-items:center;gap:.5rem}
+.eyebrow{font-size:.9rem;font-weight:650;color:var(--blue);margin-bottom:.6rem}
+.area{font-size:1.3rem;margin-top:.45rem;color:var(--muted)}
+.ip{width:fit-content;max-width:100%;padding:.25rem .35rem .25rem 1rem;min-height:2.75rem;margin-top:1.35rem;border-radius:.75rem;background:var(--shade);color:var(--blue);font:600 1.1rem/1.45 var(--mono)}
+body:not(.can-copy) .ip{padding-right:1rem}
+.mascot{flex:none;width:39%;max-width:20rem}
+@media(prefers-reduced-motion:no-preference) {
+  .heart{animation:float 1s steps(3) 4 alternate}
+  .mascot:hover .heart,.hero:has(.copy.done) .heart{animation:bounce .35s steps(3) 2 alternate}
+  @keyframes float{to{transform:translateY(-3px)}}
+  @keyframes bounce{to{transform:translateY(-5px)}}
+}
+.details{background:var(--panel);border:1px solid var(--line);border-radius:1.15rem;padding:1.2rem 1.6rem 1.35rem;box-shadow:0 3px 0 #2737840a}
+.details-title{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:1rem}
+.details h2{margin:0}
+.details .action{color:var(--blue)}
+.details dl{display:grid;grid-template-columns:1fr 1fr;gap:1.3rem 2rem;margin:1.3rem 0}
+.details dt{font-size:.9rem;color:var(--muted)}
+.details dt .icon{color:var(--blue);width:1.25rem;height:1.25rem}
+.details dd{margin:.25rem 0 0 1.75rem;font-weight:600;font-size:1.05rem}
+.details dl + .note{border-top:1px solid var(--line);padding-top:1rem}
+@media(max-width:40rem) {
+  .hero{flex-direction:column-reverse;text-align:center;gap:1.2rem;padding:1.6rem 0 2rem}
+  .hero>div{max-width:100%}
+  .mascot{width:11rem}
+  .eyebrow{justify-content:center;margin-bottom:.35rem}
+  .area{font-size:1.1rem}
+  .ip{margin:1rem auto 0;font-size:1rem}
+  .details{padding:1rem 1.1rem}
+  .details-title{padding-bottom:.75rem}
+  .details .action{font-size:.85rem;gap:.3rem}
+  .details dl{grid-template-columns:1fr;gap:1rem;margin:1rem 0}
+  .details dd{font-size:1rem}
+}
+@media(max-width:24rem) {
+  .details-title{align-items:start;flex-direction:column;gap:0}
+}
+{% endblock %}
 {% block content %}
 <section class="hero">
   <div>
+    <p class="eyebrow">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+      Your IP location
+    </p>
     <h1>{{ city }}</h1>
     {% if !area.is_empty() %}<p class="area">{{ area }}</p>{% endif %}
-    <p class="ip"><span>{{ geo.ip }}</span><button class="copy" aria-label="Copy IP address"></button></p>
+    <p class="ip">
+      <span>{{ geo.ip }}</span>
+      <button class="copy" aria-label="Copy IP address"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#copy-icon"/></svg></button>
+    </p>
   </div>
-  <svg class="globe" viewBox="0 0 240 216" fill="none" stroke="currentColor" aria-hidden="true">
-    <g transform="translate(120,108) rotate(-21)">
-      <circle r="94" fill="var(--shade)" stroke-width="1.4"/>
-      <g opacity=".7">
-        <ellipse rx="81.4" ry="94"/><ellipse rx="47" ry="94"/>
-        <path d="M0 -94V94 M-94 0H94 M-81.4 -47H81.4 M-81.4 47H81.4 M-47 -81.4H47 M-47 81.4H47"/>
-      </g>
-      <ellipse rx="123" ry="31" stroke-width="1.5" stroke-dasharray="2 4"/>
-      <path d="M-123 0a123 31 0 0 0 246 0" stroke-width="2"/>
-      <circle cx="67" cy="26" r="8" fill="currentColor" stroke="var(--bg)" stroke-width="3"/>
-    </g>
-  </svg>
+  {% include "mascot.html" %}
 </section>
-<dl>
-  <div><dt>Coordinates</dt><dd>{{ coordinates }}</dd></div>
-  <div><dt>Accuracy radius</dt><dd>{{ radius }}</dd></div>
-  <div><dt>Time zone</dt><dd>{{ geo.timezone.unwrap_or("—") }}</dd></div>
-  <div><dt>Network</dt><dd>{{ network }}</dd></div>
-</dl>
-<p class="note">This is where your connection appears to come from. A VPN or mobile network can change it.</p>
+<section class="details">
+  <div class="details-title">
+    <h2>Connection details</h2>
+    <a class="action" href="/json">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3H7q-2 0-2 2v4q0 3-3 3 3 0 3 3v4q0 2 2 2h2M15 3h2q2 0 2 2v4q0 3 3 3-3 0-3 3v4q0 2-2 2h-2"/></svg>
+      View as JSON
+    </a>
+  </div>
+  {% if (geo.latitude.is_some() && geo.longitude.is_some())
+        || geo.accuracy_radius.is_some() || geo.timezone.is_some()
+        || geo.organization.is_some() || geo.asn.is_some() %}
+  <dl>
+    <div>
+      <dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>Coordinates</dt>
+      <dd>{{ coordinates }}</dd>
+    </div>
+    <div>
+      <dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-dasharray="2.7 3"/><circle cx="12" cy="12" r="2"/><path d="m14 10 4-4"/></svg>Accuracy radius</dt>
+      <dd>{{ radius }}</dd>
+    </div>
+    <div>
+      <dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Time zone</dt>
+      <dd>{{ geo.timezone.unwrap_or("—") }}</dd>
+    </div>
+    <div>
+      <dt><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4m-7 4v-4h14v4"/></svg>Network</dt>
+      <dd>{{ network }}</dd>
+    </div>
+  </dl>
+  <p class="note">IP locations are approximate. A VPN or mobile network can put you somewhere else on the map.</p>
+  {% else if geo.ip.is_loopback() %}
+  <p class="note">You’re home! This is a loopback address. It points back to your device, not a place on the map.</p>
+  {% else %}
+  <p class="note">No additional details are available for this IP. Private addresses don’t have a public location.</p>
+  {% endif %}
+</section>
 <h2>In your terminal</h2>
-<p class="command"><code>curl https://icanhazgeoip.com</code><button class="copy" aria-label="Copy curl command"></button></p>
-<p class="note">Add <a href="/country-code">/country-code</a> for a two-letter code or <a href="/json">/json</a> for the full record.</p>
+<p class="command">
+  <code>curl https://icanhazgeoip.com</code>
+  <button class="copy" aria-label="Copy curl command"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#copy-icon"/></svg></button>
+</p>
+<p class="note">Add <a href="/country-code">/country-code</a> for a two-letter code or <a href="/all">/all</a> for every available field.</p>
 {% endblock %}
