@@ -36,6 +36,8 @@ Every five minutes the app writes one timestamped line via Docker if there was t
 
 The app uses the caller’s IP for the lookup but writes no access logs, IPs, headers, paths, queries or location data. Other application logs cover startup and database maintenance. Keep proxy access logging off; proxy or host diagnostics are separate and can contain client addresses on errors.
 
+Caddy limits each connection IP to 600 requests per rolling minute per hostname across all paths. Excess requests receive `429` with `Retry-After` before reaching the app, so they aren’t included in its counts. The limiter keeps counters in memory but logs the IP of blocked requests to Caddy’s rotating Docker logs.
+
 ## Deploy with Vamos
 
 Before public launch, confirm the [GeoLite license](https://www.maxmind.com/en/geolite/eula) covers the intended distribution of results. Point the domain at the server, select the intended Vamos server and use the hidden prompts:

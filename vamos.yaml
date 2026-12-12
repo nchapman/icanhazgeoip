@@ -21,6 +21,10 @@ services:
       cache: false
       waf: false
       compression: false
+      rate_limit:
+        - path: "/*"
+          requests: 600
+          window: 1m
     jobs:
       update-geoip:
         command: ["/usr/local/bin/update-geoip.sh"]
