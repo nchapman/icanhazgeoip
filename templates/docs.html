@@ -18,7 +18,7 @@
 <p><a href="/coordinates">/coordinates</a> returns <code>latitude,longitude</code> or both JSON keys. <a href="/org">/org</a> is an alias for <code>/organization</code>.</p>
 <p>JSON uses numbers for latitude, longitude, accuracy radius (km) and ASN, a boolean for EU membership, and strings otherwise. Text ASNs include the <code>AS</code> prefix. Country codes use ISO 3166-1 alpha-2. Regions refer to the first subdivision. Time zones use IANA names.</p>
 <h2>Rate limit</h2>
-<p>All endpoints share a limit of 600 requests per public IP address in a rolling minute. If you receive <code>429 Too Many Requests</code>, wait the number of seconds in the <code>Retry-After</code> header before trying again.</p>
+<p>All endpoints share a limit of 60 requests per public IP address in a rolling minute. If you receive <code>429 Too Many Requests</code>, wait the number of seconds in the <code>Retry-After</code> header before trying again.</p>
 <h2>Missing data</h2>
 <p>Unknown JSON fields are <code>null</code>. Missing individual text values return an empty 404. The summary uses the available parts or “Unknown location”. IP geolocation cannot identify a street address.</p>
 <p>Use HTTPS with GET or HEAD. Cross-origin GET requests are supported. Use curl’s <code>-4</code> or <code>-6</code> to choose the address family when available.</p>

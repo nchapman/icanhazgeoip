@@ -23,7 +23,7 @@ services:
       compression: false
       rate_limit:
         - path: "/*"
-          requests: 600
+          requests: 60
           window: 1m
     jobs:
       update-geoip:
