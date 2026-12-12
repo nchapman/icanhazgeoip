@@ -1,5 +1,6 @@
 # icanhazgeoip
 
+[![CI](https://github.com/nchapman/icanhazgeoip/actions/workflows/ci.yml/badge.svg)](https://github.com/nchapman/icanhazgeoip/actions/workflows/ci.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 Where does the internet think you are? **icanhazgeoip.com** answers with the approximate location of your public IP, looked up against local MaxMind GeoLite2 City and ASN databases. Lookups never make outgoing requests, and the server writes no access logs or visitor data — just an aggregate request count.
@@ -62,7 +63,7 @@ curl -H 'X-Forwarded-For: 81.2.69.142' http://127.0.0.1:8080/json
 Other tasks:
 
 - `mise run test` — offline fixture tests.
-- `mise run check` — formatting, Clippy, tests, and the [Vamos](https://github.com/nchapman/vamos) manifest (requires the Vamos CLI). Run this before opening a pull request.
+- `mise run check` — formatting, Clippy, tests, and the [Vamos](https://github.com/nchapman/vamos) manifest (requires the Vamos CLI). GitHub Actions runs the same checks on every push and pull request.
 - `mise run bench` — response generation in release mode, excluding HTTP transport. Uses `data/` when present, otherwise the fixtures.
 
 ## Deploy with Vamos
