@@ -1,0 +1,36 @@
+name: Deploy
+
+# Pushes to main run the check suite, then deploy the checked-out code.
+# The reusable workflow is pinned to a commit for now; switch to a release
+# tag once nchapman/vamos publishes one containing .github/workflows/deploy-app.yml.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check
+    uses: ./.github/workflows/ci.yml
+
+  deploy:
+    name: Deploy
+    needs: check
+    uses: nchapman/vamos/.github/workflows/deploy-app.yml@29b4810f68c41d33e7636eae7e1d1af56878f721
+    with:
+      server: iof3021
+      ssh-host: 104.161.23.202
+      ssh-port: '1022'
+      base-domain: 68a117ca.tryvamos.dev
+      version: v0.11.0
+    secrets:
+      VAMOS_SSH_KEY: ${{ secrets.VAMOS_SSH_KEY }}
+      VAMOS_KNOWN_HOSTS: ${{ secrets.VAMOS_KNOWN_HOSTS }}
