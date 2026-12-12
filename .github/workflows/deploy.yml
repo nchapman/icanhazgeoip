@@ -24,7 +24,7 @@ jobs:
   deploy:
     name: Deploy
     needs: check
-    uses: nchapman/vamos/.github/workflows/deploy-app.yml@29b4810f68c41d33e7636eae7e1d1af56878f721
+    uses: nchapman/vamos/.github/workflows/deploy-app.yml@89b2e689299358768cfbf1f6d955d518d6880fed
     with:
       server: iof3021
       ssh-host: 104.161.23.202
