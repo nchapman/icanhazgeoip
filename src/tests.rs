@@ -98,7 +98,7 @@ async fn json_contract_and_field_projections() {
 async fn accept_weights_wildcards_and_explicit_json_path() {
     let browser = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
     let html = fetch(LONDON, "/", browser).await.1;
-    assert!(html.contains("<h1>London</h1>") && html.contains("MaxMind"));
+    assert!(html.contains(r#"<p class="place">London</p>"#) && html.contains("MaxMind"));
     assert!(
         fetch(LONDON, "/docs", browser)
             .await
@@ -128,13 +128,32 @@ async fn accept_weights_wildcards_and_explicit_json_path() {
 }
 
 #[tokio::test]
+async fn html_pages_have_stable_search_metadata() {
+    for path in ["/", "/docs", "/privacy", "/terms"] {
+        let html = fetch(LONDON, path, "text/html").await.1;
+        let head = html.split_once("</head>").unwrap().0;
+        assert!(head.contains(" · icanhazgeoip.com</title>"), "{path}");
+        let (_, description) = head
+            .split_once(r#"<meta name="description" content=""#)
+            .unwrap();
+        assert!(!description.starts_with('"'), "{path}");
+        assert!(head.contains(&format!(
+            r#"<link rel="canonical" href="https://icanhazgeoip.com{path}">"#
+        )));
+        let other = fetch("127.0.0.1", path, "text/html").await.1;
+        assert_eq!(head, other.split_once("</head>").unwrap().0);
+    }
+}
+
+#[tokio::test]
 async fn home_offers_json_with_the_result_even_when_details_are_missing() {
     for ip in [LONDON, "127.0.0.1"] {
         let (status, html) = fetch(ip, "/", "text/html").await;
         assert_eq!(status, StatusCode::OK);
         let (header, body) = html.split_once("</header>").unwrap();
         assert!(!header.contains("href=\"/json\""));
-        let details = body.split_once("Connection details").unwrap().1;
+        let (_, result) = body.split_once("Connection details").unwrap();
+        let (details, _) = result.split_once("</section>").unwrap();
         assert!(details.contains("href=\"/json\""));
         if ip == LONDON {
             assert!(details.contains("51.5142, -0.0931"));

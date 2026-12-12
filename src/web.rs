@@ -110,18 +110,26 @@ struct Docs {
 #[derive(Template, serde::Serialize)]
 #[template(path = "policy.html")]
 pub struct Policy {
+    #[serde(skip)]
+    path: &'static str,
+    #[serde(skip)]
+    description: &'static str,
     title: &'static str,
     updated: &'static str,
     text: &'static str,
 }
 
 pub const PRIVACY: Policy = Policy {
+    path: "/privacy",
+    description: "How icanhazgeoip.com uses your IP address to estimate your location, what we log, and how we handle requests from other apps.",
     title: "Privacy policy",
     updated: "December 12, 2026",
     text: include_str!("../templates/privacy.txt"),
 };
 
 pub const TERMS: Policy = Policy {
+    path: "/terms",
+    description: "Terms for using the icanhazgeoip.com website and API, including fair use, location accuracy, and your responsibilities when building apps.",
     title: "Terms of service",
     updated: "December 12, 2026",
     text: include_str!("../templates/terms.txt"),

@@ -7,7 +7,9 @@
 <meta name="color-scheme" content="light dark">
 <link rel="preload" href="/fonts/geist-v5/latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ffad48' stroke='%23202039' d='M2 2h2l2 2h4l2-2h2v5h1v5h-2v2H3v-2H1V7h1Z'/%3E%3Cpath fill='%23202039' d='M4 7h2v3H4zm6 0h2v3h-2zm-3 4h2v1H7z'/%3E%3C/svg%3E">
-<title>{% block title %}icanhazgeoip.com{% endblock %}</title>
+<title>{% block title %}{% endblock %} · icanhazgeoip.com</title>
+<meta name="description" content="{% block description %}{% endblock %}">
+<link rel="canonical" href="https://icanhazgeoip.com{% block path %}/{% endblock %}">
 <style>
 {% include "geist.css" %}
 :root {
@@ -32,7 +34,6 @@ a:hover{text-decoration:underline}
 .action{gap:.5rem;font-weight:580;font-size:.925rem;padding:.4rem 0}
 .icon{flex:none;width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 h1,h2,p,dl,dd{margin:0}
-h1{letter-spacing:-.02em;line-height:1.1;font-size:clamp(2.6rem,7vw,4.5rem)}
 h2{font-size:1.35rem;letter-spacing:-.015em;margin:2rem 0 .8rem}
 code{font:.92em var(--mono)}
 .copy{display:none;align-items:center;justify-content:center;flex:none;width:2.25rem;height:2.25rem;cursor:pointer;color:inherit;background:none;border:0;border-radius:.4rem;font-size:1.05rem}
@@ -49,7 +50,7 @@ code{font:.92em var(--mono)}
 footer{margin:2.5rem 0 1.5rem;padding-top:1.25rem;border-top:1px solid var(--line);font-size:.8rem}
 footer nav{flex-wrap:wrap;gap:.5rem 1.25rem;margin-bottom:.65rem;font-size:.875rem}
 .policy{max-width:68ch}.policy .note{margin-bottom:1.75rem}
-.docs h1{font-size:2.6rem;margin:2.5rem 0 1rem}.docs p{margin:1rem 0}
+.docs h1{font-size:2.6rem;line-height:1.1;letter-spacing:-.02em;margin:2.5rem 0 1rem}.docs p{margin:1rem 0}
 .docs dl{display:grid;grid-template-columns:1fr 1fr;column-gap:2rem}
 .docs dl div{border-top:1px solid var(--line);padding:1rem 0}
 .docs dt{color:var(--muted);font-size:.875rem}
