@@ -25,7 +25,7 @@ body:not(.can-copy) .ip{padding-right:1rem}
 .details dt .icon{color:var(--blue);width:1.25rem;height:1.25rem}
 .details dd{margin:.25rem 0 0 1.75rem;font-weight:600;font-size:1.05rem}
 .details dl + .note{border-top:1px solid var(--line);padding-top:1rem}
-.paths{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;margin:1rem 0 0;padding:0;list-style:none;font-size:.9rem}
+.paths{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;margin:.15rem 0 0;padding:0;list-style:none;font-size:.9rem}
 .paths a{display:block;padding:.35rem 0;text-decoration:none;font-weight:550}
 .paths a:hover{text-decoration:underline}
 .paths code{font-size:1em}
@@ -109,6 +109,7 @@ body:not(.can-copy) .ip{padding-right:1rem}
   <code>curl https://icanhazgeoip.com</code>
   <button class="copy" aria-label="Copy curl command"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#copy-icon"/></svg></button>
 </p>
+<p class="note">Try adding one of these paths to the URL:</p>
 <ul class="paths" aria-label="API paths">
   <li><a href="/ip"><code>/ip</code></a></li>
   <li><a href="/city"><code>/city</code></a></li>

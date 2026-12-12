@@ -1,5 +1,6 @@
 mod accept;
 mod geo;
+mod openapi;
 mod traffic;
 mod web;
 
@@ -139,6 +140,17 @@ fn error(status: StatusCode, message: &str, format: Format) -> Response {
 }
 
 fn respond(app: &App, peer: IpAddr, path: &str, headers: &HeaderMap) -> Response {
+    match path {
+        "/llms.txt" => return include_str!("../templates/llms.txt").into_response(),
+        "/openapi.json" => {
+            return (
+                [(header::CONTENT_TYPE, "application/json")],
+                openapi::DOCUMENT.as_str(),
+            )
+                .into_response();
+        }
+        _ => {}
+    }
     let default = if matches!(path, "/docs" | "/privacy" | "/terms") {
         Format::Html
     } else {

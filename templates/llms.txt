@@ -1,0 +1,19 @@
+# icanhazgeoip
+
+> Find the public IP address, approximate location, and network of the connection making the request. No API key required.
+
+A hosted agent sees its own outbound IP, not the user's. To check the user's connection, run the request on their device with their permission. There is no parameter for looking up an arbitrary IP. Results are estimates, not GPS or street addresses.
+
+- Full JSON record: `curl https://icanhazgeoip.com/json`
+- Public IP only: `curl https://icanhazgeoip.com/ip`
+- Location in plain text: `curl https://icanhazgeoip.com`
+- List endpoints and fields: `curl -H 'Accept: application/json' https://icanhazgeoip.com/help`
+
+Use GET over HTTPS. Send `Accept: application/json` on lookup paths for JSON. Missing values are `null` in JSON. A missing individual text field returns an empty 404. The limit is 60 requests per public IP per rolling minute. On 429, wait the number of seconds in `Retry-After`.
+
+## API reference
+
+- [OpenAPI 3.1](https://icanhazgeoip.com/openapi.json): Lookup paths, response formats, and field types.
+- [API docs](https://icanhazgeoip.com/docs): Examples, limits, and IPv4/IPv6 usage.
+- [Privacy policy](https://icanhazgeoip.com/privacy): How requests are handled and logged.
+- [Terms of service](https://icanhazgeoip.com/terms): Fair use and restrictions on location data.

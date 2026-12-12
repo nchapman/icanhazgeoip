@@ -35,7 +35,7 @@ pub async fn font(Path(file): Path<String>) -> Response {
 pub struct Field {
     pub path: &'static str,
     pub key: &'static str,
-    label: &'static str,
+    pub label: &'static str,
     pub value: fn(&Geo) -> Value,
 }
 

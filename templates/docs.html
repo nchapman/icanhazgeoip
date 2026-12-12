@@ -2,10 +2,14 @@
 {% block title %}IP geolocation API documentation{% endblock %}
 {% block description %}Use the IP geolocation API to get your public IP address, location, and network in plain text or JSON. Includes curl examples, fields, and rate limits.{% endblock %}
 {% block path %}/docs{% endblock %}
+{% block styles %}
+.docs-nav{justify-content:space-between;flex-wrap:wrap;margin-top:2rem;padding-bottom:1rem;font-size:.925rem;font-weight:550}
+.docs-nav a{color:var(--blue);padding:.4rem 0}
+{% endblock %}
 {% block content %}
 <article class="docs">
 <h1>IP geolocation API</h1>
-<p>The API estimates your location from your public IP address. No API key needed.</p>
+<p>See where your public IP address puts you on the map. Run this in your terminal for the full lookup. No API key needed.</p>
 <p class="command"><code>curl https://icanhazgeoip.com/all</code><button class="copy" aria-label="Copy curl command"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#copy-icon"/></svg></button></p>
 <p>Run the request in a visitor’s browser to check their connection. If a server or hosted AI agent makes the request, the result describes its outbound IP address, not the visitor’s.</p>
 <h2>Response formats</h2>
@@ -13,7 +17,7 @@
 <p class="command"><code>curl -H 'Accept: application/json' https://icanhazgeoip.com/country-code</code><button class="copy" aria-label="Copy JSON request"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#copy-icon"/></svg></button></p>
 <p>Every field supports JSON. For example, <code>/country-code</code> returns <code>US</code> as text or <code>{"country_code":"US"}</code> as JSON. Field names and types are stable; clients should allow additional keys.</p>
 <h2>Fields</h2>
-<p>For a machine-readable list of endpoints and fields, request <code>/help</code> with <code>Accept: application/json</code>.</p>
+<p>For a JSON list of fields, request <code>/help</code> with <code>Accept: application/json</code>. For tools and agents, see the <a rel="service-desc" href="/openapi.json">OpenAPI specification</a> or the <a href="/llms.txt">quick guide for agents</a>.</p>
 <dl>
 {% for field in fields %}
   <div><dt>{{ field.label }}</dt><dd><a href="{{ field.path }}">{{ field.path }}</a></dd></div>
@@ -29,4 +33,8 @@
 <p>Use GET or HEAD. Cross-origin GET requests are supported. Use <code>curl -4</code> for IPv4 or <code>curl -6</code> for IPv6.</p>
 <p><code>curl icanhazgeoip.com</code> works without a redirect, but plain HTTP is unencrypted. Use <code>https://icanhazgeoip.com</code> for a secure connection.</p>
 </article>
+<nav class="docs-nav" aria-label="Documentation">
+  <a href="/">← Back to your IP</a>
+  <a href="#top">Back to top ↑</a>
+</nav>
 {% endblock %}

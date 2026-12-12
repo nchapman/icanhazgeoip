@@ -214,6 +214,52 @@ async fn shared_footer_links_to_policies_and_less_is_better() {
 }
 
 #[tokio::test]
+async fn agent_references_are_linked_and_independent_of_the_callers_ip() {
+    let docs = fetch(LONDON, "/docs", "text/html").await.1;
+    for path in ["/llms.txt", "/openapi.json"] {
+        assert!(docs.contains(&format!("href=\"{path}\"")));
+        let (status, body) = fetch(LONDON, path, "*/*").await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(body, fetch("127.0.0.1", path, "text/html").await.1);
+        assert!(!body.contains(LONDON));
+    }
+    let guide = fetch(LONDON, "/llms.txt", "text/plain").await.1;
+    assert!(guide.starts_with("# icanhazgeoip"));
+    assert!(guide.contains("https://icanhazgeoip.com/openapi.json"));
+}
+
+#[tokio::test]
+async fn openapi_describes_the_fields_returned_by_each_lookup() {
+    let spec = get_json(LONDON, "/openapi.json").await;
+    let help = get_json(LONDON, "/help").await;
+    let fields = help["fields"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_str().unwrap());
+    for path in fields.chain(["/", "/all", "/json"]) {
+        let responses = &spec["paths"][path]["get"]["responses"];
+        let content = &responses["200"]["content"];
+        assert_eq!(content.get("text/plain").is_some(), path != "/json");
+        let mut schema = &content[JSON]["schema"];
+        if let Some(reference) = schema["$ref"].as_str() {
+            schema = spec.pointer(reference.strip_prefix('#').unwrap()).unwrap();
+        }
+        let actual = get_json(LONDON, path).await;
+        let keys = actual.as_object().unwrap().keys();
+        assert_eq!(
+            schema["properties"]
+                .as_object()
+                .unwrap()
+                .keys()
+                .collect::<Vec<_>>(),
+            keys.collect::<Vec<_>>(),
+            "{path}"
+        );
+    }
+}
+
+#[tokio::test]
 async fn help_lists_both_policies_and_links_to_working_endpoints() {
     let help = get_json(LONDON, "/help").await;
     let paths = help["endpoints"].as_array().unwrap();
