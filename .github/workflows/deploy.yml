@@ -1,8 +1,8 @@
 name: Deploy
 
 # Pushes to main run the check suite, then deploy the checked-out code.
-# The reusable workflow is pinned to a commit for now; switch to a release
-# tag once nchapman/vamos publishes one containing .github/workflows/deploy-app.yml.
+# The reusable workflow is pinned to an immutable commit SHA; bump the pin
+# and the `version` input together when nchapman/vamos cuts a release.
 
 on:
   push:
@@ -24,7 +24,7 @@ jobs:
   deploy:
     name: Deploy
     needs: check
-    uses: nchapman/vamos/.github/workflows/deploy-app.yml@89b2e689299358768cfbf1f6d955d518d6880fed
+    uses: nchapman/vamos/.github/workflows/deploy-app.yml@29bd59f6a15a34d4e8cdee79a9603ec5649e541f
     with:
       server: iof3021
       ssh-host: 104.161.23.202

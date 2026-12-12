@@ -17,12 +17,31 @@ jobs:
           rustup default 1.99.0
 
       # Mirror `mise run check`; the Vamos CLI validates the deploy manifest.
+      # Checksum-verified like the reusable deploy workflow's install step.
       - name: Install Vamos
+        env:
+          VAMOS_VERSION: v0.11.0
         run: |
-          curl -fsSL -o vamos.tar.gz https://github.com/nchapman/vamos/releases/download/v0.11.0/vamos_0.11.0_linux_amd64.tar.gz
+          set -euo pipefail
+          version="${VAMOS_VERSION#v}"
+          bundle="vamos_${version}_linux_amd64"
+          base="https://github.com/nchapman/vamos/releases/download/v${version}"
+          curl_opts=(--connect-timeout 15 --max-time 300 --retry 3 --retry-delay 2)
+          curl -fsSL "${curl_opts[@]}" -o "$RUNNER_TEMP/$bundle.tar.gz" "$base/$bundle.tar.gz"
+          curl -fsSL "${curl_opts[@]}" -o "$RUNNER_TEMP/SHA256SUMS" "$base/SHA256SUMS"
+          expected=$(awk -v f="$bundle.tar.gz" '$2 == f { print $1; exit }' "$RUNNER_TEMP/SHA256SUMS")
+          if [ -z "$expected" ]; then
+            echo "::error::No published checksum for $bundle.tar.gz"
+            exit 1
+          fi
+          actual=$(sha256sum "$RUNNER_TEMP/$bundle.tar.gz" | awk '{print $1}')
+          if [ "$actual" != "$expected" ]; then
+            echo "::error::Checksum mismatch for $bundle.tar.gz"
+            exit 1
+          fi
           mkdir -p "$HOME/.local/bin"
-          tar -xzf vamos.tar.gz --strip-components=1 -C "$HOME/.local/bin"
-          rm vamos.tar.gz
+          tar -xzf "$RUNNER_TEMP/$bundle.tar.gz" --strip-components=1 -C "$HOME/.local/bin"
+          rm -f "$RUNNER_TEMP/$bundle.tar.gz" "$RUNNER_TEMP/SHA256SUMS"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Format
