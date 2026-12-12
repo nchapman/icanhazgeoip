@@ -26,6 +26,16 @@ curl -H 'X-Forwarded-For: 81.2.69.142' http://127.0.0.1:8080/json
 - `mise run check` checks formatting, Clippy, tests and the [Vamos](https://github.com/nchapman/vamos) manifest (requires the Vamos CLI).
 - `mise run bench` measures response generation in release mode, excluding HTTP transport. It uses `data/` when present, otherwise the fixtures.
 
+## Request counts and privacy
+
+```sh
+vamos logs --service web --tail 300 | grep 'requests='
+```
+
+Every five minutes the app writes one timestamped line via Docker if there was traffic, for example `requests=42 total=159`. `requests` is the count since the previous report; `total` is the count since this process started. All HTTP requests reaching the app count, including errors and preflights, except `/ready`. These are requests, not unique visitors. Graceful shutdown flushes the last interval. Totals reset on restart, and Vamos shows logs for the current container, not a historical archive.
+
+The app uses the caller’s IP for the lookup but writes no access logs, IPs, headers, paths, queries or location data. Other application logs cover startup and database maintenance. Keep proxy access logging off; proxy or host diagnostics are separate and can contain client addresses on errors.
+
 ## Deploy with Vamos
 
 Before public launch, confirm the [GeoLite license](https://www.maxmind.com/en/geolite/eula) covers the intended distribution of results. Point the domain at the server, select the intended Vamos server and use the hidden prompts:

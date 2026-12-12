@@ -194,6 +194,32 @@ async fn head_cors_and_shared_cache_protection() {
     }
 }
 
+#[tokio::test]
+async fn traffic_logs_only_aggregate_counts_and_ignores_health_checks() {
+    let mut traffic = traffic::Traffic::default();
+    let service = traffic.track(router(app("tests/data", true)));
+    let send = |method, path: &'static str| {
+        let req = Request::builder()
+            .method(method)
+            .uri(path)
+            .extension(ConnectInfo("192.0.2.2:8080".parse::<SocketAddr>().unwrap()))
+            .header("x-forwarded-for", LONDON)
+            .header(header::USER_AGENT, "private user agent")
+            .body(Body::empty())
+            .unwrap();
+        service.clone().oneshot(req)
+    };
+    send(Method::GET, "/ready?probe=1").await.unwrap();
+    assert_eq!(traffic.summary(), None);
+    send(Method::GET, "/json?secret=private").await.unwrap();
+    send(Method::HEAD, "/private-path").await.unwrap();
+    send(Method::OPTIONS, "/country-code").await.unwrap();
+    assert_eq!(traffic.summary().as_deref(), Some("requests=3 total=3"));
+    assert_eq!(traffic.summary(), None);
+    send(Method::POST, "/ip").await.unwrap();
+    assert_eq!(traffic.summary().as_deref(), Some("requests=1 total=4"));
+}
+
 #[test]
 #[ignore = "manual release-mode microbenchmark: mise run bench"]
 fn benchmark() {

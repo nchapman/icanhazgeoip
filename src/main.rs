@@ -1,12 +1,15 @@
 mod accept;
 mod geo;
+mod traffic;
 mod web;
 
 use std::{
     env,
+    future::IntoFuture,
     net::{IpAddr, SocketAddr},
     path::PathBuf,
     sync::Arc,
+    time::Duration,
 };
 
 use arc_swap::ArcSwap;
@@ -42,22 +45,36 @@ async fn main() -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let databases = Arc::new(ArcSwap::from_pointee(Databases::load(&dir)?));
     Databases::watch(dir, databases.clone());
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    eprintln!("Listening on {}", listener.local_addr()?);
-    let app = router(App {
+    eprintln!("Listening on port {}", listener.local_addr()?.port());
+    let mut traffic = traffic::Traffic::default();
+    let app = traffic.track(router(App {
         databases,
         trust_proxy,
-    });
+    }));
     // Docker sends SIGTERM to PID 1 before replacing a volume-backed service.
     let mut terminate = signal(SignalKind::terminate())?;
-    axum::serve(
+    let server = axum::serve(
         listener,
         app.into_make_service_with_connect_info::<SocketAddr>(),
     )
     .with_graceful_shutdown(async move {
         terminate.recv().await;
     })
-    .await?;
-    Ok(())
+    .into_future();
+    tokio::pin!(server);
+    loop {
+        let finished = tokio::select! {
+            result = &mut server => Some(result),
+            _ = tokio::time::sleep(Duration::from_secs(300)) => None,
+        };
+        // Flush the final partial window after graceful shutdown, too.
+        if let Some(line) = traffic.summary() {
+            eprintln!("{line}");
+        }
+        if let Some(result) = finished {
+            return Ok(result?);
+        }
+    }
 }
 
 fn router(app: App) -> Router {
