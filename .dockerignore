@@ -1,0 +1,7 @@
+*
+!Cargo.toml
+!Cargo.lock
+!src/
+!templates/
+!scripts/entrypoint.sh
+!scripts/update-geoip.sh

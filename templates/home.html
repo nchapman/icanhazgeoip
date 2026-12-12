@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Your IP location · icanhazgeoip.com{% endblock %}
+{% block content %}
+<section class="hero">
+  <div>
+    <h1>{{ city }}</h1>
+    {% if !area.is_empty() %}<p class="area">{{ area }}</p>{% endif %}
+    <p class="ip"><span>{{ geo.ip }}</span><button class="copy" aria-label="Copy IP address"></button></p>
+  </div>
+  <svg class="globe" viewBox="0 0 240 216" fill="none" stroke="currentColor" aria-hidden="true">
+    <g transform="translate(120,108) rotate(-21)">
+      <circle r="94" fill="var(--shade)" stroke-width="1.4"/>
+      <g opacity=".7">
+        <ellipse rx="81.4" ry="94"/><ellipse rx="47" ry="94"/>
+        <path d="M0 -94V94 M-94 0H94 M-81.4 -47H81.4 M-81.4 47H81.4 M-47 -81.4H47 M-47 81.4H47"/>
+      </g>
+      <ellipse rx="123" ry="31" stroke-width="1.5" stroke-dasharray="2 4"/>
+      <path d="M-123 0a123 31 0 0 0 246 0" stroke-width="2"/>
+      <circle cx="67" cy="26" r="8" fill="currentColor" stroke="var(--bg)" stroke-width="3"/>
+    </g>
+  </svg>
+</section>
+<dl>
+  <div><dt>Coordinates</dt><dd>{{ coordinates }}</dd></div>
+  <div><dt>Accuracy radius</dt><dd>{{ radius }}</dd></div>
+  <div><dt>Time zone</dt><dd>{{ geo.timezone.unwrap_or("—") }}</dd></div>
+  <div><dt>Network</dt><dd>{{ network }}</dd></div>
+</dl>
+<p class="note">This is where your connection appears to come from. A VPN or mobile network can change it.</p>
+<h2>In your terminal</h2>
+<p class="command"><code>curl https://icanhazgeoip.com</code><button class="copy" aria-label="Copy curl command"></button></p>
+<p class="note">Add <a href="/country-code">/country-code</a> for a two-letter code or <a href="/json">/json</a> for the full record.</p>
+{% endblock %}

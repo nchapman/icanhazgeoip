@@ -1,0 +1,11 @@
+/target/
+/data/
+.vamos/
+.pi/
+.playwright-mcp/
+.env*
+*.mmdb
+!tests/data/GeoLite2-City.mmdb
+!tests/data/GeoLite2-ASN.mmdb
+GeoIP.conf
+.DS_Store

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23244cf3'/%3E%3Cellipse cx='16' cy='16' rx='7' ry='14' fill='none' stroke='white'/%3E%3Cpath d='M2 16H30' stroke='white'/%3E%3C/svg%3E">
+<title>{% block title %}icanhazgeoip.com{% endblock %}</title>
+<style>
+:root{--bg:#fafaf7;--ink:#181b2b;--muted:#5e6272;--line:#dbdcd9;--blue:#244cf3;--shade:#eceffe;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+@media(prefers-color-scheme:dark){:root{--bg:#12141c;--ink:#f5f5ef;--muted:#acb1c1;--line:#343744;--blue:#91adff;--shade:#202944}}
+*{box-sizing:border-box}
+body{max-width:52rem;margin:auto;padding:0 1.5rem;font:1rem/1.5 system-ui,sans-serif;background:var(--bg);color:var(--ink);overflow-wrap:anywhere}
+header,nav,.brand,.ip,.command{display:flex;align-items:center;gap:.7rem}
+header{padding:1.6rem 0;border-bottom:1px solid var(--line);justify-content:space-between}
+nav{gap:1.5rem;font-size:.9rem}
+a{color:var(--blue);text-underline-offset:.22em}
+nav a,.brand{text-decoration:none;color:var(--ink)}a:hover{text-decoration:underline}
+.brand{font-weight:730;letter-spacing:-.04em;font-size:1.1rem}.brand svg{color:var(--blue)}
+h1,h2,p,dl,dd{margin:0}h1{letter-spacing:-.055em;line-height:1.06;font-size:clamp(2.6rem,7vw,4.5rem)}
+h2{font-size:1.25rem;letter-spacing:-.025em;margin:2.2rem 0 .75rem}
+code,.ip{font-family:var(--mono)}code{font-size:.92em}
+.hero{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:3rem 0}
+.globe{flex:none;color:var(--blue);width:27%}
+.area{font-size:1.35rem;margin-top:.4rem;color:var(--muted)}
+.ip{color:var(--blue);margin-top:1.25rem;font-size:1.1rem;font-weight:550}
+.copy{display:none;cursor:pointer;color:inherit;background:none;border:0;padding:.4rem;border-radius:.35rem}
+.can-copy .copy{display:flex}.copy:hover,.copy:focus-visible{background:var(--shade);color:var(--blue)}
+.copy:after{content:'';width:.7rem;height:.85rem;border:1.5px solid;border-radius:2px;box-shadow:-3px -3px var(--bg),-4px -4px currentColor}
+.copy.done:after{content:'✓';border:0;box-shadow:none;line-height:1}
+dl{display:grid;grid-template-columns:1fr 1fr;column-gap:2rem}
+dl div{border-top:1px solid var(--line);padding:1rem 0}
+dt,.note,footer{color:var(--muted);font-size:.875rem}dd{font-weight:550;margin-top:.25rem}
+.note{margin-top:.75rem}.command{font:1rem/1.4 var(--mono);background:var(--shade);padding:.95rem 1.1rem;border-radius:.6rem}
+.command:before{content:'$';color:var(--blue)}.command button{margin-left:auto}.command code{font-size:1em}
+footer{margin:2.5rem 0 1.5rem;padding-top:1.25rem;border-top:1px solid var(--line);font-size:.8rem}
+.docs h1{font-size:2.6rem;margin:2.5rem 0 1rem}.docs p{margin:1rem 0}.docs dl a{font-family:var(--mono)}
+@media(max-width:36rem){body{padding:0 1.1rem}nav{gap:.9rem}.brand{font-size:1rem;gap:.35rem}.hero{padding:2rem 0}.globe{display:none}.area{font-size:1.15rem}.ip,.command{font-size:.9rem}.command{padding:.8rem}dl{grid-template-columns:1fr}dl div{padding:.75rem 0;display:flex;justify-content:space-between;gap:.7rem}dt{flex:none}dd{text-align:right;margin:0}}
+</style>
+</head>
+<body>
+<header>
+<a class="brand" href="/"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="13" cy="13" r="12"/><ellipse cx="13" cy="13" rx="5.5" ry="12"/><path d="M1 13H25M3 6.5Q13 11 23 6.5M3 19.5Q13 15 23 19.5"/></svg>icanhazgeoip</a>
+<nav><a href="/json">JSON</a><a href="/docs">API docs</a></nav>
+</header>
+<main>{% block content %}{% endblock %}</main>
+<footer>Location is approximate. This product includes GeoLite data created by <a href="https://www.maxmind.com/">MaxMind</a>.</footer>
+<script>
+if (navigator.clipboard) {
+  document.body.classList.add('can-copy');
+  for (const button of document.querySelectorAll('.copy')) {
+    button.onclick = async () => {
+      const target = button.previousElementSibling;
+      try {
+        await navigator.clipboard.writeText(target.textContent);
+        button.classList.add('done');
+        setTimeout(() => button.classList.remove('done'), 1400);
+      } catch { window.getSelection().selectAllChildren(target); }
+    };
+  }
+}
+</script>
+</body>
+</html>

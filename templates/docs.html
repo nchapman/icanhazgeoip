@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}API docs · icanhazgeoip.com{% endblock %}
+{% block content %}
+<article class="docs">
+<h1>API docs</h1>
+<p>Look up the public IP making the request. Call from the browser to locate a visitor’s connection, or from a server to locate its outbound IP. No API key needed.</p>
+<p class="command"><code>curl https://icanhazgeoip.com/all</code><button class="copy" aria-label="Copy curl command"></button></p>
+<h2>Response formats</h2>
+<p><a href="/">/</a> returns a one-line location in curl, this site in a browser, or the full record with <code>Accept: application/json</code>. Use <a href="/all">/all</a> for a text report, <a href="/json">/json</a> for JSON regardless of headers, and <a href="/help">/help</a> for terminal help.</p>
+<p class="command"><code>curl -H 'Accept: application/json' https://icanhazgeoip.com/country-code</code><button class="copy" aria-label="Copy JSON request"></button></p>
+<p>Every field supports JSON. For example, <code>/country-code</code> returns <code>US</code> as text or <code>{"country_code":"US"}</code> as JSON. Field names and types are stable; clients should allow additional keys.</p>
+<h2>Fields</h2>
+<dl>
+{% for field in fields %}
+  <div><dt>{{ field.label }}</dt><dd><a href="{{ field.path }}">{{ field.path }}</a></dd></div>
+{% endfor %}
+</dl>
+<p><a href="/coordinates">/coordinates</a> returns <code>latitude,longitude</code> or both JSON keys. <a href="/org">/org</a> is an alias for <code>/organization</code>.</p>
+<p>JSON uses numbers for latitude, longitude, accuracy radius (km) and ASN, a boolean for EU membership, and strings otherwise. Text ASNs include the <code>AS</code> prefix. Country codes use ISO 3166-1 alpha-2. Regions refer to the first subdivision. Time zones use IANA names.</p>
+<h2>Missing data</h2>
+<p>Unknown JSON fields are <code>null</code>. Missing individual text values return an empty 404. The summary uses the available parts or “Unknown location”. IP geolocation cannot identify a street address.</p>
+<p>Use HTTPS with GET or HEAD. Cross-origin GET requests are supported. Use curl’s <code>-4</code> or <code>-6</code> to choose the address family when available.</p>
+</article>
+{% endblock %}

@@ -1,0 +1,27 @@
+app: icanhazgeoip
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env:
+      TRUST_PROXY: "true"
+    secrets:
+      GEOIPUPDATE_ACCOUNT_ID: maxmind-account-id
+      GEOIPUPDATE_LICENSE_KEY: maxmind-license-key
+    volume:
+      name: data
+      mount: /data
+    http:
+      port: 8080
+      health: /ready
+      domains:
+        - icanhazgeoip.com
+      cache: false
+      waf: false
+      compression: false
+    jobs:
+      update-geoip:
+        command: ["/usr/local/bin/update-geoip.sh"]
+        schedule: {every: day, at: "03:17", timezone: UTC}

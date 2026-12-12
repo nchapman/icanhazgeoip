@@ -1,0 +1,223 @@
+use super::*;
+use axum::{
+    body::{Body, to_bytes},
+    http::Request,
+};
+use std::{path::Path, time::Instant};
+use tower::ServiceExt;
+
+const LONDON: &str = "81.2.69.142";
+const JSON: &str = "application/json";
+
+fn app(dir: &str, trust_proxy: bool) -> App {
+    App {
+        databases: Arc::new(ArcSwap::from_pointee(
+            Databases::load(Path::new(dir)).unwrap(),
+        )),
+        trust_proxy,
+    }
+}
+
+async fn fetch(ip: &str, path: &str, accept: &str) -> (StatusCode, String) {
+    let request = Request::get(path)
+        .extension(ConnectInfo(SocketAddr::new(ip.parse().unwrap(), 1234)))
+        .header(header::ACCEPT, accept)
+        .body(Body::empty())
+        .unwrap();
+    let response = router(app("tests/data", false))
+        .oneshot(request)
+        .await
+        .unwrap();
+    let status = response.status();
+    let body = to_bytes(response.into_body(), 65536).await.unwrap();
+    (status, String::from_utf8(body.to_vec()).unwrap())
+}
+
+async fn get_json(ip: &str, path: &str) -> Value {
+    let (status, body) = fetch(ip, path, JSON).await;
+    assert_eq!(status, StatusCode::OK, "{path}: {body}");
+    serde_json::from_str(&body).unwrap()
+}
+
+#[tokio::test]
+async fn terminal_responses_are_plain_and_newline_terminated() {
+    assert_eq!(
+        fetch(LONDON, "/", "*/*").await.1,
+        "London, England, United Kingdom\n"
+    );
+    assert_eq!(
+        fetch(LONDON, "/coordinates", "text/plain").await.1,
+        "51.5142,-0.0931\n"
+    );
+    assert_eq!(fetch("1.0.0.1", "/asn", "*/*").await.1, "AS15169\n");
+    assert_eq!(fetch("1.0.0.1", "/org", "*/*").await.1, "Google Inc.\n");
+    assert!(
+        fetch(LONDON, "/all", "*/*")
+            .await
+            .1
+            .contains("Europe/London\n")
+    );
+    assert!(
+        fetch(LONDON, "/help", "*/*")
+            .await
+            .1
+            .contains("/country-code")
+    );
+}
+
+#[tokio::test]
+async fn json_contract_and_field_projections() {
+    let expected = json!({
+        "ip": LONDON, "city":"London", "region":"England", "region_code":"ENG",
+        "country":"United Kingdom", "country_code":"GB", "continent":"Europe",
+        "continent_code":"EU", "postal_code":null, "latitude":51.5142, "longitude":-0.0931,
+        "accuracy_radius":10, "timezone":"Europe/London", "eu":false, "asn":null, "organization":null
+    });
+    for path in ["/", "/json", "/all"] {
+        assert_eq!(get_json(LONDON, path).await, expected);
+    }
+    for (key, value) in expected.as_object().unwrap() {
+        let path = format!("/{}", key.replace('_', "-"));
+        assert_eq!(get_json(LONDON, &path).await, json!({(key):value}));
+    }
+    assert_eq!(get_json("1.0.0.1", "/asn").await, json!({"asn":15169}));
+    assert_eq!(
+        get_json("1.0.0.1", "/org").await,
+        json!({"organization":"Google Inc."})
+    );
+    assert_eq!(
+        get_json(LONDON, "/coordinates").await,
+        json!({"latitude":51.5142,"longitude":-0.0931})
+    );
+    for path in ["/help", "/docs", "/ready"] {
+        assert!(get_json(LONDON, path).await.is_object());
+    }
+}
+
+#[tokio::test]
+async fn accept_weights_wildcards_and_explicit_json_path() {
+    let browser = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8";
+    let html = fetch(LONDON, "/", browser).await.1;
+    assert!(html.contains("<h1>London</h1>") && html.contains("MaxMind"));
+    assert!(
+        fetch(LONDON, "/docs", browser)
+            .await
+            .1
+            .contains("/country-code")
+    );
+    assert_eq!(fetch(LONDON, "/city", browser).await.1, "London\n");
+    for accept in [
+        "text/plain;q=0.5, application/json",
+        "APPLICATION/JSON, */*",
+        "application/json; charset=utf-8",
+    ] {
+        assert_eq!(
+            fetch(LONDON, "/city", accept).await.1,
+            r#"{"city":"London"}"#
+        );
+    }
+    assert_eq!(
+        fetch(LONDON, "/city", "application/json;q=0, */*").await.1,
+        "London\n"
+    );
+    assert_eq!(
+        fetch(LONDON, "/", "image/png").await.0,
+        StatusCode::NOT_ACCEPTABLE
+    );
+    assert!(fetch(LONDON, "/json", browser).await.1.starts_with('{'));
+}
+
+#[tokio::test]
+async fn unknown_and_partial_locations_do_not_invent_data() {
+    let unknown = "192.0.2.15";
+    assert_eq!(fetch(unknown, "/", "*/*").await.1, "Unknown location\n");
+    assert_eq!(get_json(unknown, "/city").await, json!({"city":null}));
+    assert_eq!(get_json(unknown, "/eu").await, json!({"eu":null}));
+    for path in ["/city", "/coordinates"] {
+        assert_eq!(
+            fetch(unknown, path, "*/*").await,
+            (StatusCode::NOT_FOUND, String::new())
+        );
+    }
+    assert_eq!(fetch("2001:218::1", "/", "*/*").await.1, "Japan\n");
+    assert_eq!(
+        fetch("::ffff:81.2.69.142", "/ip", "*/*").await.1,
+        format!("{LONDON}\n")
+    );
+    let (status, body) = fetch(LONDON, "/v1/json", JSON).await;
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert!(serde_json::from_str::<Value>(&body).unwrap()["error"].is_string());
+}
+
+#[test]
+fn only_the_trusted_proxy_can_supply_an_address() {
+    let peer: IpAddr = "192.0.2.10".parse().unwrap();
+    let mut headers = HeaderMap::new();
+    assert_eq!(client_ip(peer, &headers, true), None);
+    headers.append("x-forwarded-for", "8.8.8.8".parse().unwrap());
+    headers.append("x-forwarded-for", "1.1.1.1, 2001:218::1".parse().unwrap());
+    assert_eq!(client_ip(peer, &headers, false), Some(peer));
+    assert_eq!(
+        client_ip(peer, &headers, true),
+        Some("2001:218::1".parse().unwrap())
+    );
+    headers.append("x-forwarded-for", "not an IP".parse().unwrap());
+    assert_eq!(client_ip(peer, &headers, true), None);
+}
+
+#[tokio::test]
+async fn head_cors_and_shared_cache_protection() {
+    let router = router(app("tests/data", false));
+    for method in [Method::HEAD, Method::GET, Method::OPTIONS, Method::POST] {
+        let req = Request::builder()
+            .method(method.clone())
+            .uri("/json")
+            .extension(ConnectInfo("192.0.2.2:80".parse::<SocketAddr>().unwrap()))
+            .header(header::ORIGIN, "https://example.org")
+            .body(Body::empty())
+            .unwrap();
+        let res = router.clone().oneshot(req).await.unwrap();
+        if method == Method::POST {
+            assert_eq!(res.status(), StatusCode::METHOD_NOT_ALLOWED);
+            continue;
+        }
+        assert!(res.status().is_success());
+        assert_eq!(res.headers()[header::ACCESS_CONTROL_ALLOW_ORIGIN], "*");
+        if method != Method::OPTIONS {
+            assert_eq!(res.headers()[header::CACHE_CONTROL], "private, no-store");
+            assert_eq!(res.headers()[header::CONTENT_TYPE], JSON);
+            assert_eq!(res.headers()[header::VARY], "Accept");
+        }
+        if method == Method::HEAD {
+            assert!(to_bytes(res.into_body(), 0).await.unwrap().is_empty());
+        }
+    }
+}
+
+#[test]
+#[ignore = "manual release-mode microbenchmark: mise run bench"]
+fn benchmark() {
+    let dir = if Path::new("data/GeoLite2-City.mmdb").exists() {
+        "data"
+    } else {
+        "tests/data"
+    };
+    let app = app(dir, false);
+    let ips = [LONDON, "1.0.0.1", "2001:218::1", "89.160.20.128"].map(|s| s.parse().unwrap());
+    let headers = HeaderMap::new();
+    for path in ["/ip", "/", "/country-code", "/json"] {
+        let start = Instant::now();
+        for i in 0..100_000 {
+            let response = respond(&app, ips[i % ips.len()], path, &headers);
+            // Some networks only have ASN data; a plain field can legitimately be missing.
+            let status = std::hint::black_box(response).status();
+            assert!(
+                status.is_success() || (path == "/country-code" && status == StatusCode::NOT_FOUND)
+            );
+        }
+        eprintln!(
+            "{dir} {path}: {:?} per response (no HTTP transport)",
+            start.elapsed() / 100_000
+        );
+    }
+}
